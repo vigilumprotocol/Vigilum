@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Whitepaper — VIGILUM Protocol</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --white: #ffffff;
+  --off: #f8f7f5;
+  --smoke: #f0eeea;
+  --border: #e0ddd8;
+  --border2: #c8c5c0;
+  --black: #0a0a0c;
+  --ink: #1a1a20;
+  --muted: #7a7870;
+  --gold: #8a6a20;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--white); color: var(--ink); font-family: 'Space Mono', monospace; overflow-x: hidden; cursor: none; }
+
+#cursor { position: fixed; width: 8px; height: 8px; background: var(--ink); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+#cursor-ring { position: fixed; width: 30px; height: 30px; border: 1px solid var(--border2); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: transform 0.18s ease; }
+
+/* BG LOGO */
+#bg-logo {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90vw; height: 90vw;
+  max-width: 90vh;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+  filter: contrast(2) brightness(0.2);
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 60px;
+  background: rgba(255,255,255,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.nav-logo img { width: 28px; height: 28px; object-fit: contain; mix-blend-mode: multiply; filter: contrast(1.5) brightness(0.6); }
+.nav-logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.22em; color: var(--black); }
+.nav-back { font-size: 10px; letter-spacing: 0.15em; color: var(--muted); text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+.nav-back:hover { color: var(--gold); }
+
+.wp-hero {
+  position: relative;
+  z-index: 1;
+  padding: 140px 60px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.wp-label { font-size: 9px; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; }
+.wp-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 56px); line-height: 0.95; color: var(--black); margin-bottom: 24px; letter-spacing: -0.02em; }
+.wp-subtitle { font-size: 11px; color: var(--muted); line-height: 2; max-width: 580px; margin-bottom: 40px; }
+.wp-meta { display: flex; gap: 40px; flex-wrap: wrap; }
+.wp-meta-item { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.wp-meta-item strong { display: block; color: var(--gold); font-size: 10px; margin-bottom: 4px; font-weight: 700; }
+
+.wp-body { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 80px 60px; }
+
+.wp-toc { background: var(--off); border: 1px solid var(--border); padding: 36px 40px; margin-bottom: 60px; }
+.wp-toc-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--black); margin-bottom: 20px; }
+.wp-toc-list { list-style: none; }
+.wp-toc-list li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 14px; }
+.wp-toc-list li:last-child { border-bottom: none; }
+.wp-toc-num { font-size: 9px; color: var(--gold); letter-spacing: 0.1em; min-width: 26px; }
+.wp-toc-list a { font-size: 10px; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+.wp-toc-list a:hover { color: var(--gold); }
+
+.wp-section { margin-bottom: 80px; padding-bottom: 80px; border-bottom: 1px solid var(--border); }
+.wp-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.wp-section-num { font-size: 9px; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+.wp-section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(20px, 3vw, 32px); color: var(--black); margin-bottom: 24px; letter-spacing: -0.01em; }
+.wp-h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; color: var(--black); margin: 32px 0 12px; }
+.wp-text { font-size: 11px; line-height: 2.1; color: var(--muted); margin-bottom: 18px; }
+.wp-text strong { color: var(--ink); font-weight: 400; }
+
+.wp-table { width: 100%; border-collapse: collapse; margin: 28px 0; font-size: 10px; }
+.wp-table th { text-align: left; padding: 13px 18px; background: var(--smoke); color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid var(--border); }
+.wp-table td { padding: 13px 18px; border: 1px solid var(--border); color: var(--muted); line-height: 1.8; vertical-align: top; }
+.wp-table tr:hover td { background: var(--off); }
+
+.wp-quote { border-left: 2px solid var(--gold); padding: 18px 26px; margin: 28px 0; background: var(--off); }
+.wp-quote p { font-size: 11px; line-height: 2; color: var(--ink); }
+
+footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 36px 60px; display: flex; align-items: center; justify-content: space-between; background: var(--white); }
+.footer-left { display: flex; align-items: center; gap: 10px; }
+.footer-left img { width: 20px; height: 20px; object-fit: contain; mix-blend-mode: multiply; filter: contrast(1.4) brightness(0.65); }
+.footer-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.18em; color: var(--black); }
+.footer-copy { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; }
+
+@media (max-width: 768px) {
+  nav { padding: 18px 24px; }
+  .wp-hero { padding: 120px 24px 60px; }
+  .wp-body { padding: 60px 24px; }
+  footer { padding: 28px 24px; flex-direction: column; gap: 10px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<img id="bg-logo" alt=""/>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img id="nav-logo" alt="VIGILUM"/>
+    <span class="nav-logo-text">VIGILUM</span>
+  </a>
+  <a href="index.html" class="nav-back">Back to Home</a>
+</nav>
+
+<div class="wp-hero">
+  <p class="wp-label">Technical Documentation</p>
+  <h1 class="wp-title">Vigilum Protocol<br>Whitepaper</h1>
+  <p class="wp-subtitle">A decentralized AI surveillance intelligence protocol for autonomous agent infrastructure. This document describes the architecture, systems, and design philosophy of the Vigilum protocol.</p>
+  <div class="wp-meta">
+    <div class="wp-meta-item"><strong>Version</strong>v1.0 — 2026</div>
+    <div class="wp-meta-item"><strong>Network</strong>Decentralized</div>
+    <div class="wp-meta-item"><strong>Token</strong>$VGL</div>
+    <div class="wp-meta-item"><strong>Status</strong>Pre-Launch</div>
+  </div>
+</div>
+
+<div class="wp-body">
+  <div class="wp-toc">
+    <div class="wp-toc-title">Table of Contents</div>
+    <ul class="wp-toc-list">
+      <li><span class="wp-toc-num">01</span><a href="#s1">Abstract</a></li>
+      <li><span class="wp-toc-num">02</span><a href="#s2">The Problem</a></li>
+      <li><span class="wp-toc-num">03</span><a href="#s3">Protocol Overview</a></li>
+      <li><span class="wp-toc-num">04</span><a href="#s4">Core Systems</a></li>
+      <li><span class="wp-toc-num">05</span><a href="#s5">Token Architecture — $VGL</a></li>
+      <li><span class="wp-toc-num">06</span><a href="#s6">Network Participation</a></li>
+      <li><span class="wp-toc-num">07</span><a href="#s7">Security and Trust Model</a></li>
+      <li><span class="wp-toc-num">08</span><a href="#s8">Roadmap</a></li>
+      <li><span class="wp-toc-num">09</span><a href="#s9">Closing Statement</a></li>
+    </ul>
+  </div>
+
+  <div class="wp-section" id="s1">
+    <div class="wp-section-num">Section 01</div>
+    <h2 class="wp-section-title">Abstract</h2>
+    <p class="wp-text">Vigilum is a decentralized AI surveillance intelligence protocol designed to function as the shared awareness layer for autonomous AI agents operating across decentralized networks. As AI agent deployment accelerates across blockchain ecosystems, a critical infrastructure gap has emerged: agents act, but they do not see.</p>
+    <p class="wp-text">Vigilum addresses this gap by providing a persistent, decentralized network for real-time on-chain monitoring, signal distribution, and automated threshold-based response. The protocol is composed of four core subsystems — Omni-Watch, Signal Vault, Vigil Mesh, and Threshold Gate.</p>
+    <div class="wp-quote"><p>"Everything is seen. Nothing is missed."<br>— The Vigilum Protocol Principle</p></div>
+    <p class="wp-text">The native token $VGL governs protocol participation, access to intelligence tiers, and network node operation. Vigilum is built to be protocol-agnostic, chain-compatible, and resistant to centralization at any layer of its infrastructure.</p>
+  </div>
+
+  <div class="wp-section" id="s2">
+    <div class="wp-section-num">Section 02</div>
+    <h2 class="wp-section-title">The Problem</h2>
+    <p class="wp-text">The proliferation of autonomous AI agents across decentralized ecosystems has introduced a structural vulnerability: agents that act without shared awareness. Each agent operates within its own context, receiving only the data it was designed to process, missing the larger picture of what is happening on-chain in real time.</p>
+    <table class="wp-table">
+      <tr><th>Problem</th><th>Description</th><th>Consequence</th></tr>
+      <tr><td><strong>Isolated Awareness</strong></td><td>Each agent monitors only its own designated scope. No shared intelligence layer exists between agents.</td><td>Agents miss cross-protocol signals that would change their behavior if seen.</td></tr>
+      <tr><td><strong>Reactive Posture</strong></td><td>Most monitoring solutions are historical or delayed. By the time data reaches an agent, the event has concluded.</td><td>Agents respond to events rather than anticipating them.</td></tr>
+      <tr><td><strong>No Persistent Memory</strong></td><td>Signals observed by one agent in one session are not preserved or shared with other agents.</td><td>Patterns that span time or multiple agents go undetected.</td></tr>
+    </table>
+  </div>
+
+  <div class="wp-section" id="s3">
+    <div class="wp-section-num">Section 03</div>
+    <h2 class="wp-section-title">Protocol Overview</h2>
+    <p class="wp-text">Vigilum operates as a middleware intelligence protocol — sitting between raw on-chain data sources and the AI agents that consume and act upon that data. It does not replace existing oracle networks or data providers. It transforms raw data into classified, contextualized intelligence signals that agents can act upon with confidence.</p>
+    <p class="wp-text"><strong>Decentralization at every layer.</strong> No single node, entity, or operator controls the data ingestion, signal classification, or distribution systems.</p>
+    <p class="wp-text"><strong>Persistence as a feature.</strong> Intelligence signals are not ephemeral. They are preserved in the Signal Vault with cryptographic integrity, creating a growing body of on-chain knowledge that compounds in value over time.</p>
+    <p class="wp-text"><strong>Action as the end state.</strong> Observation without consequence is incomplete. Vigilum closes the loop between intelligence and action through the Threshold Gate system.</p>
+  </div>
+
+  <div class="wp-section" id="s4">
+    <div class="wp-section-num">Section 04</div>
+    <h2 class="wp-section-title">Core Systems</h2>
+    <div class="wp-h3">4.1 Omni-Watch Layer</div>
+    <p class="wp-text">Omni-Watch is the ingestion and classification engine. It continuously monitors wallet activity, smart contract state changes, liquidity events, and anomalous behavioral patterns. Omni-Watch classifies each observed event with a signal type, confidence score, and urgency tier before passing it into the Vigil Mesh for distribution.</p>
+    <div class="wp-h3">4.2 Signal Vault</div>
+    <p class="wp-text">Signal Vault provides the persistent memory of the protocol. All intelligence signals are encrypted, timestamped, and written to the Vault. Authorized participants can query the Vault to retrieve historical signals, identify recurring patterns, and construct long-horizon profiles impossible to derive from point-in-time observation alone.</p>
+    <div class="wp-h3">4.3 Vigil Mesh</div>
+    <p class="wp-text">Vigil Mesh is the decentralized distribution network through which intelligence signals propagate to all participating nodes. Each node contributes monitoring capacity proportional to its stake and receives intelligence access in return. The Mesh is architecturally resistant to single-node failure.</p>
+    <div class="wp-h3">4.4 Threshold Gate</div>
+    <p class="wp-text">Threshold Gate is the execution layer. Participants configure condition parameters and the Gate monitors the live intelligence stream for matching events. When a condition is met, the Gate triggers the defined response through the connected agent or external system.</p>
+  </div>
+
+  <div class="wp-section" id="s5">
+    <div class="wp-section-num">Section 05</div>
+    <h2 class="wp-section-title">Token Architecture — $VGL</h2>
+    <p class="wp-text">$VGL is the native utility and governance token of the Vigilum protocol.</p>
+    <table class="wp-table">
+      <tr><th>Function</th><th>Description</th></tr>
+      <tr><td><strong>Network Access</strong></td><td>Holding $VGL grants access to intelligence signal tiers. Higher holdings unlock higher-frequency data streams and advanced Threshold Gate configurations.</td></tr>
+      <tr><td><strong>Node Operation</strong></td><td>Vigil Mesh nodes are required to stake $VGL to participate. Staked nodes earn protocol fees proportional to their contribution.</td></tr>
+      <tr><td><strong>Governance</strong></td><td>$VGL holders participate in protocol governance decisions including parameter adjustments, system upgrades, and supported network expansion.</td></tr>
+    </table>
+    <p class="wp-text">$VGL is launched without presale allocation, private round, or insider distribution. All tokens enter circulation through public launch.</p>
+  </div>
+
+  <div class="wp-section" id="s6">
+    <div class="wp-section-num">Section 06</div>
+    <h2 class="wp-section-title">Network Participation</h2>
+    <p class="wp-text">Vigilum is designed to be permissionlessly accessible. Any wallet can hold $VGL and access the protocol's intelligence tiers without approval or whitelisting. Node operation requires a minimum stake threshold to maintain network quality standards, set by governance and subject to revision as the network grows.</p>
+    <p class="wp-text">The protocol rewards early node operators with elevated fee shares during the network's initial growth phase, creating an economic incentive for early infrastructure contribution without creating a permanent privilege class.</p>
+  </div>
+
+  <div class="wp-section" id="s7">
+    <div class="wp-section-num">Section 07</div>
+    <h2 class="wp-section-title">Security and Trust Model</h2>
+    <p class="wp-text">Vigilum's trust model is rooted in cryptographic verification rather than institutional trust. Signal integrity within the Vault is maintained through cryptographic hashing. Mesh node contributions are validated through consensus before integration into the live intelligence stream.</p>
+    <p class="wp-text">No party — including the Vigilum development team — holds privileged access to the signal stream, the Vault contents, or the Threshold Gate execution layer. The protocol is designed to function correctly regardless of the trustworthiness of any individual participant.</p>
+  </div>
+
+  <div class="wp-section" id="s8">
+    <div class="wp-section-num">Section 08</div>
+    <h2 class="wp-section-title">Roadmap</h2>
+    <table class="wp-table">
+      <tr><th>Phase</th><th>Milestone</th></tr>
+      <tr><td><strong>Phase 1</strong></td><td>Public token launch. Omni-Watch beta deployment. Initial Vigil Mesh node onboarding.</td></tr>
+      <tr><td><strong>Phase 2</strong></td><td>Signal Vault mainnet. Threshold Gate public access. First agent integrations.</td></tr>
+      <tr><td><strong>Phase 3</strong></td><td>Governance activation. Multi-network expansion. Node staking rewards live.</td></tr>
+      <tr><td><strong>Phase 4</strong></td><td>Full protocol decentralization. Developer SDK release. Open agent integration program.</td></tr>
+    </table>
+  </div>
+
+  <div class="wp-section" id="s9">
+    <div class="wp-section-num">Section 09</div>
+    <h2 class="wp-section-title">Closing Statement</h2>
+    <p class="wp-text">The next phase of decentralized AI is not about building more agents. It is about giving existing and future agents the awareness they need to operate with precision and consequence.</p>
+    <p class="wp-text">Vigilum is that awareness. A decentralized, persistent, real-time intelligence layer that sees everything on-chain — and ensures that every agent connected to it does too.</p>
+    <div class="wp-quote"><p>Everything is seen. Nothing is missed.</p></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-left">
+    <img id="footer-logo" alt="VIGILUM"/>
+    <span class="footer-name">VIGILUM</span>
+  </div>
+  <span class="footer-copy">Whitepaper v1.0 — 2026 &nbsp;|&nbsp; @Vigilum_</span>
+</footer>
+
+<script>
+const LOGO = "data:image/jpeg;base64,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NOqj6jAWp8w9oROgtY4aCytNzGNrQx8yJW1t/wABjqgMfKx1CKANvwrT+PhlvgTL7Z5SeYm/90x03wn8lUMaC2i4Gd3KHhdlRjEvj1i+tagdBKfYFvWHs7O+n6Ef8W5cuGQPZmQ75zIOAx/u1mYDvC5k7suX/gEmJgBKYtjGg9oSujtieOU7Ht9QSqbyghwzfcoD2hjcgsaZ9J5FPIJ5hPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lPMp5lKP7EM4IgZSKAhjoK9rS5Ur2ypX/wAc7//aAAwDAQACAAMAAAAQ888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888884Icsc4888888888888888888888888888888888888888wk088sA48888888888888888888888888888888888888k088844wYw888888888888888888888888888888888888wc04sccIcU888888888888888888888888888888888888IQYs0o0McsU8888888888888888888888888888888884EMUgs8s8s4wE888888888888888888888888888888888osQMI884480skc88888888888888888888888888888888U0As884swccQcw08888888888888888888888888888884gIUw88wc4w0080s888888888888888888888888888888A8AU8wc8UUsckcIQ08888888888888888888888888884kYUE0EMg4Mc8088swc888888888888888888888888888kA4cYYA804000484AIQ088888888888888888888888888oIgsocQk8s4swQ8soIIw8888888888888888888888888M8ckIAQc884IE0g88kkkso88888888888888888888888soIs8AE88scMwgYw8oM4cc848888888888888888888888gwsgccc84AAMA08Uoc8sU8sM088888888888888888888oE088QQY0844I88sYME84c88oc88888888888888888888QY0g8YA40M0gg048wM0M4888o88888888888888888888sskg888ocIAwEAUsM48Es8888s08888888888888888884wM8888888cEAIQIQgs088888os88888888888888888880E4wwwwwwwwwwwwwwwwwwww0Moc8888888888888888888c8MMMMMMMMMMMMMMMMMMMMMM8c888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888/8QAFBEBAAAAAAAAAAAAAAAAAAAAsP/aAAgBAwEBPxAET//EABQRAQAAAAAAAAAAAAAAAAAAALD/2gAIAQIBAT8QBE//xAAtEAEAAgEEAQMDBQADAAMAAAABABEhMUFRYXEQgZEgUMEwYKGx0eHw8UCgsP/aAAgBAQABPxD/AO93ZLOf2uxQFWg1Yi6xVY6jxxiaEm9hD4J1VuomCs0Q2b6U38QdJf7SoiYJ2My+00mUoIGk7iYKtWYy3llvLCLbWy+viFQpbBILMbYR4N4ONc/tAWVANV2lWKLNpzJZhxa1WLZH6TWWywipKRhgEomP+WFrhp+zasGsbSwP0cO46qpXKuqy8V+kaKiVIwgcwV29niKw/ZiCC6rdcXf2iyHpWpbjn6CVmM2uV9CtRqDQN10w+J6/9YMuX+yH0DqZVYAiRbWwUx7jFt9c7QTQhVh5TNGt+JDVr2bUMa375Yjl8aARZqysmVXfDSYlrA0j00tv/snSMTX9ksWhXaXpS9533pitN3ebfoahdCtXiJnNdNXk2gEigWU5zCIQNjBN/RigQdkuFtyYuB5xDGD24fabzBsegSO+KJyOIXOsXhpv4iy/H7IYKVBm1Rj0yVg9Ajr6a4xd8oVzlpAvE0pcDaAAQPqfQgILrgPLzFDPRlP8S9ogOtDond1BhAGNxMfsdi1NM4NFPC+LiX0pWIzdrU7Xv1CAgWQ7i3lSoRgmab8RygeSI1QncB+ZrN8J+Zeiupg84hnSDFGkuFU0cWy5OotwmLPI9rmTd/sZ0hVrfDtdK94h5BHL6CPdygY3F4gVMBQ7alejModlACXtzIuxdukMY7qWnll+LtlB/EXJ3VV/MVtjt/2JjU6WfmFxtDR+CbywmhuN0wRW2VCeY4AhSORIWBopv2Px1CDIqbrddj+xXSKjpKErjf5aOXoC1pVqsqfI4tVaXggqN1iO58wqBzJy7dCKXDaqe6ZYqtqq2rrFX6CDVwxdRuCRTT4zpF2oBeXu6ywUXsnUz+PTomtef2LSszK0F/OTJ8Rxi2G1XW/QCCs8skrmne0FEcQBFAZVdCEpFlz0cnuJoO7hf0miok+7pkemNFFOz4f7lqMxWJyMMg/Yaxvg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";
+document.getElementById('bg-logo').src = LOGO;
+document.getElementById('nav-logo').src = LOGO;
+document.getElementById('footer-logo').src = LOGO;
+
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px';
+  ring.style.top = e.clientY + 'px';
+});
+</script>
+</body>
+</html>
